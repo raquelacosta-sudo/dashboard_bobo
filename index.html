@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard 360 — Bobo Burgers & Bobo Café</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg:#0f1117; --card:#1a1d2e; --card2:#21263a; --border:#2a3050;
+  --text:#e2e8f0; --sub:#8892b0; --green:#00e5a0; --red:#ff6b6b;
+  --yellow:#ffd166; --accent:#7c83fd; --orange:#ff9a3c; --gap:16px; --r:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;}
+.hdr{background:linear-gradient(135deg,#1a1d2e 0%,#0f1117 100%);border-bottom:1px solid var(--border);padding:18px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.hdr h1{font-size:18px;font-weight:700;color:#fff;letter-spacing:-.3px;}
+.hdr .sub{font-size:12px;color:var(--sub);margin-top:2px;}
+.logo-pill{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;}
+.logo-bb{background:#e8421422;border:1px solid #e8421455;color:#ff7850;}
+.logo-bc{background:#7c83fd22;border:1px solid #7c83fd55;color:var(--accent);}
+.badge{background:#00e5a015;border:1px solid #00e5a044;border-radius:6px;padding:4px 10px;font-size:11px;color:var(--green);}
+.tabs{display:flex;gap:4px;padding:16px 28px 0;border-bottom:1px solid var(--border);background:var(--bg);overflow-x:auto;}
+.tab{padding:10px 18px;border-radius:8px 8px 0 0;cursor:pointer;font-size:13px;font-weight:500;color:var(--sub);border:1px solid transparent;border-bottom:none;transition:all .2s;white-space:nowrap;}
+.tab:hover{color:var(--text);background:var(--card2);}
+.tab.active{background:var(--card);color:#fff;border-color:var(--border);}
+.content{padding:24px 28px;}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:var(--gap);margin-bottom:var(--gap);}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;}
+.kpi-label{font-size:11px;color:var(--sub);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;}
+.kpi-value{font-size:22px;font-weight:700;color:#fff;line-height:1;}
+.kpi-sub{font-size:12px;margin-top:5px;}
+.pos{color:var(--green);} .neg{color:var(--red);} .neu{color:var(--yellow);} .acc{color:var(--accent);}
+.charts{display:grid;gap:var(--gap);}
+.chart-box{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px 22px;}
+.chart-box h3{font-size:12px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;margin-bottom:16px;}
+.chart-box canvas{max-height:300px;}
+.row2{grid-template-columns:1fr 1fr;}
+.row3{grid-template-columns:2fr 1fr;}
+.section-title{font-size:12px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;margin:20px 0 12px;}
+.gtable{display:grid;gap:10px;}
+.grow{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:14px 18px;}
+.grow.above{border-color:#00e5a044;}
+.grow.below{border-color:#ff6b6b44;}
+.grow.partial{border-color:#ffd16644;}
+.grow-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;}
+.grow-month{font-weight:700;font-size:14px;}
+.grow-pct{font-size:20px;font-weight:700;}
+.grow-pct.above{color:var(--green);}
+.grow-pct.below{color:var(--red);}
+.grow-pct.partial{color:var(--yellow);}
+.gbar{height:10px;background:#ffffff15;border-radius:5px;overflow:hidden;margin-bottom:8px;}
+.gbar-fill{height:100%;border-radius:5px;transition:width .6s ease;}
+.gbar-fill.above{background:var(--green);}
+.gbar-fill.below{background:var(--red);}
+.gbar-fill.partial{background:var(--yellow);}
+.grow-detail{display:flex;gap:20px;font-size:12px;color:var(--sub);flex-wrap:wrap;}
+.grow-detail span strong{color:var(--text);}
+.gap-badge{padding:3px 8px;border-radius:4px;font-size:11px;font-weight:700;}
+.gap-badge.surplus{background:#00e5a015;color:var(--green);border:1px solid #00e5a044;}
+.gap-badge.deficit{background:#ff6b6b15;color:var(--red);border:1px solid #ff6b6b44;}
+.gap-badge.partial-b{background:#ffd16615;color:var(--yellow);border:1px solid #ffd16644;}
+.alert{background:#ff6b6b15;border:1px solid #ff6b6b44;border-radius:8px;padding:12px 16px;margin-bottom:var(--gap);font-size:13px;color:#ffb3b3;}
+.info-box{background:#7c83fd15;border:1px solid #7c83fd44;border-radius:8px;padding:12px 16px;margin-bottom:var(--gap);font-size:13px;color:#a8adff;}
+.success-box{background:#00e5a015;border:1px solid #00e5a044;border-radius:8px;padding:12px 16px;margin-bottom:var(--gap);font-size:13px;color:#7dffd0;}
+.warn-box{background:#ffd16615;border:1px solid #ffd16644;border-radius:8px;padding:12px 16px;margin-bottom:var(--gap);font-size:13px;color:#ffe599;}
+.tbl-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow-x:auto;margin-top:var(--gap);}
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+th{text-align:left;padding:10px 14px;background:var(--card2);color:var(--sub);font-weight:600;text-transform:uppercase;font-size:11px;letter-spacing:.5px;white-space:nowrap;border-bottom:1px solid var(--border);}
+th.right{text-align:right;}
+td{padding:9px 14px;border-bottom:1px solid #1e2438;}
+td.right{text-align:right;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#ffffff06;}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;}
+.tag-green{background:#00e5a015;color:var(--green);border:1px solid #00e5a044;}
+.tag-red{background:#ff6b6b15;color:var(--red);border:1px solid #ff6b6b44;}
+.tag-yellow{background:#ffd16615;color:var(--yellow);border:1px solid #ffd16644;}
+.store-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--gap);margin-bottom:var(--gap);}
+.store-card{background:var(--card2);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;}
+.store-name{font-weight:700;font-size:13px;margin-bottom:4px;}
+.prod-list{display:grid;gap:8px;}
+.prod-row{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:12px 16px;}
+.prod-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.prod-name{font-weight:600;font-size:13px;}
+.prod-bar{height:6px;background:#ffffff12;border-radius:3px;overflow:hidden;}
+.prod-bar-fill{height:100%;border-radius:3px;}
+.prod-stats{display:flex;gap:16px;margin-top:6px;font-size:11px;color:var(--sub);}
+.prod-stats span strong{color:var(--text);}
+.contract-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--gap);margin-bottom:var(--gap);}
+.c-item{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:14px 18px;}
+.c-label{font-size:11px;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.c-value{font-size:14px;font-weight:600;color:var(--text);}
+/* Insight box */
+.insight-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--gap);margin-bottom:var(--gap);}
+.insight{background:var(--card2);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:12px 16px;font-size:12px;color:var(--sub);}
+.insight strong{color:var(--text);display:block;margin-bottom:4px;font-size:13px;}
+@media(max-width:768px){.row2,.row3{grid-template-columns:1fr;}.content{padding:16px;}}
+/* ── Operativa tab */
+.ops-filters{display:flex;gap:8px;margin-bottom:var(--gap);flex-wrap:wrap;}
+.ops-btn{background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:7px 16px;color:var(--sub);cursor:pointer;font-size:12px;font-weight:500;transition:all .2s;}
+.ops-btn:hover{color:var(--text);border-color:var(--accent);}
+.ops-btn.active{background:#7c83fd22;border-color:var(--accent);color:var(--accent);}
+/* ── Callouts tab */
+.callout-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:var(--gap);margin-bottom:var(--gap);}
+.callout-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;}
+.callout-card.alert-red{border-left:4px solid var(--red);}
+.callout-card.alert-yellow{border-left:4px solid var(--yellow);}
+.callout-card.alert-green{border-left:4px solid var(--green);}
+.callout-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.callout-store{font-weight:700;font-size:14px;}
+.callout-brand{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:700;}
+.brand-bb{background:#e8421422;color:#ff7850;border:1px solid #e8421455;}
+.brand-bc{background:#7c83fd22;color:var(--accent);border:1px solid #7c83fd55;}
+.tl-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.tl-metric{background:var(--card2);border-radius:8px;padding:10px 12px;}
+.tl-label{font-size:10px;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.tl-value{font-size:16px;font-weight:700;}
+.tl-trend{font-size:10px;margin-top:2px;}
+.tl-red{color:var(--red);}
+.tl-yellow{color:var(--yellow);}
+.tl-green{color:var(--green);}
+.callout-section{margin-bottom:10px;}
+.callout-section-title{font-size:10px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.callout-item{font-size:12px;color:var(--sub);padding:4px 0;border-bottom:1px solid #1e2438;}
+.callout-item:last-child{border-bottom:none;}
+.callout-item strong{color:var(--text);}
+.tl-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;}
+.tl-dot-red{background:var(--red);}
+.tl-dot-yellow{background:var(--yellow);}
+.tl-dot-green{background:var(--green);}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div>
+    <h1>🍔☕ Dashboard 360 — Bobo Burgers & Bobo Café</h1>
+    <div class="sub">Rappi MX · Venta Comisionable · Inicio contrato: 10 Dic 2025 · 36 meses · 3 tiendas c/u</div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <span class="logo-pill logo-bb">🍔 Bobo Burgers</span>
+    <span class="logo-pill logo-bc">☕ Bobo Café</span>
+    <span class="badge">Datos reales Snowflake · Apr 20, 2026</span>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('hist24')">📈 24 Meses</div>
+  <div class="tab" onclick="switchTab('overview')">📊 Overview</div>
+  <div class="tab" onclick="switchTab('garantia')">📅 Garantía</div>
+  <div class="tab" onclick="switchTab('burgers')">🍔 Bobo Burgers</div>
+  <div class="tab" onclick="switchTab('cafe')">☕ Bobo Café</div>
+  <div class="tab" onclick="switchTab('productos')">🏆 Top Productos</div>
+  <div class="tab" onclick="switchTab('contrato')">📄 Contrato</div>
+  <div class="tab" onclick="switchTab('operativa')">⚙️ Operativa</div>
+  <div class="tab" onclick="switchTab('callouts')">🔔 Callouts</div>
+</div>
+
+<div class="content">
+
+<!-- ════════════════════ TAB 1: 24 MESES HISTÓRICO ════════════════════ -->
+<div id="tab-hist24" class="tab-panel active">
+
+  <div class="info-box">📊 Historial 24 meses · <strong>Bobo Burgers</strong>: May 2024 – Abr 2026 &nbsp;|&nbsp; <strong>Bobo Café</strong>: Ago 2025 – Abr 2026 · Fuente: <code>FOLLOW_UP_GROWTH_METRICS_DIMENSIONS</code> · Venta Comisionable en <strong>USD</strong> · Tráfico = Sesiones (SS) · CVR = Órdenes Colocadas / Sesiones</div>
+
+  <div class="kpis" id="kpis-hist24"></div>
+
+  <div class="insight-row" id="insights-hist24"></div>
+
+  <div class="charts row2">
+    <div class="chart-box">
+      <h3>Órdenes Mensuales — Bobo Burgers + Bobo Café</h3>
+      <canvas id="chart-24-ordenes"></canvas>
+    </div>
+    <div class="chart-box">
+      <h3>Venta Comisionable Mensual (USD)</h3>
+      <canvas id="chart-24-vc"></canvas>
+    </div>
+  </div>
+
+  <div class="charts row2" style="margin-top:var(--gap)">
+    <div class="chart-box">
+      <h3>Tráfico (Sesiones SS) Mensual</h3>
+      <canvas id="chart-24-trafico"></canvas>
+    </div>
+    <div class="chart-box">
+      <h3>CVR % — Órdenes / Sesiones</h3>
+      <canvas id="chart-24-cvr"></canvas>
+    </div>
+  </div>
+
+  <div class="charts" style="margin-top:var(--gap)">
+    <div class="chart-box">
+      <h3>Usuarios Únicos Mensuales</h3>
+      <canvas id="chart-24-usuarios"></canvas>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Mes</th>
+          <th>Marca</th>
+          <th class="right">Órdenes</th>
+          <th class="right">Usuarios</th>
+          <th class="right">Venta Com. (USD)</th>
+          <th class="right">Tráfico SS</th>
+          <th class="right">Órd. Colocadas</th>
+          <th class="right">CVR %</th>
+          <th class="right">VC/Orden (USD)</th>
+        </tr>
+      </thead>
+      <tbody id="tbody-hist24"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ════════════════════ TAB 2: OVERVIEW ════════════════════ -->
+<div id="tab-overview" class="tab-panel">
+
+  <div class="warn-box">⚠️ <strong>Abril 2026 en curso</strong> — Datos disponibles hasta el 19 de abril. Venta Comisionable Abr 2026 es parcial (~primeras 2.5 semanas del mes).</div>
+
+  <div class="kpis" id="kpis-overview"></div>
+
+  <div class="charts row2">
+    <div class="chart-box">
+      <h3>Venta Comisionable Mensual Total vs Garantía Contractual (MXN)</h3>
+      <canvas id="chart-gmv-vs-meta"></canvas>
+    </div>
+    <div class="chart-box">
+      <h3>Mix Venta Comisionable por Marca — Acumulado (Dic 2025–Mar 2026)</h3>
+      <canvas id="chart-mix-brand"></canvas>
+    </div>
+  </div>
+
+  <div class="charts" style="margin-top:var(--gap)">
+    <div class="chart-box">
+      <h3>Venta Comisionable Semanal por Marca (MXN)</h3>
+      <canvas id="chart-vc-semanal"></canvas>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Mes</th>
+          <th class="right">VC Bobo Burgers (MXN)</th>
+          <th class="right">VC Bobo Café (MXN)</th>
+          <th class="right">Total VC (MXN)</th>
+          <th class="right">Garantía Contrato</th>
+          <th class="right">% vs Meta</th>
+          <th class="right">Gap (MXN)</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody id="tbody-overview"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ════════════════════ TAB 3: GARANTÍA ════════════════════ -->
+<div id="tab-garantia" class="tab-panel">
+
+  <div class="kpis" id="kpis-garantia"></div>
+
+  <div class="section-title">📋 Seguimiento Mensual — Cláusula Décima Octava</div>
+  <div class="info-box">💡 La garantía aplica al <strong>Venta Comisionable combinada</strong> de Bobo Burgers + Bobo Café en MXN. En meses donde la VC real no alcance la meta, Rappi asume el porcentaje equivalente a la <strong>utilidad neta del Aliado</strong> sobre el monto faltante, dentro de los primeros 15 días hábiles del mes siguiente.</div>
+
+  <div class="gtable" id="guarantee-rows"></div>
+
+  <div class="charts row2" style="margin-top:var(--gap)">
+    <div class="chart-box">
+      <h3>Venta Comisionable Real vs Garantía por Mes (MXN)</h3>
+      <canvas id="chart-garantia-barras"></canvas>
+    </div>
+    <div class="chart-box">
+      <h3>Cumplimiento % de Garantía por Mes</h3>
+      <canvas id="chart-garantia-pct"></canvas>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Mes</th>
+          <th class="right">VC Real (MXN)</th>
+          <th class="right">Garantía Contrato</th>
+          <th class="right">% Cumplimiento</th>
+          <th class="right">Gap / Excedente</th>
+          <th>Estado</th>
+          <th>Acción Rappi</th>
+        </tr>
+      </thead>
+      <tbody id="tbody-garantia"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ════════════════════ TAB 4: BOBO BURGERS ════════════════════ -->
+<div id="tab-burgers" class="tab-panel">
+  <div class="kpis" id="kpis-burgers"></div>
+  <div class="store-grid">
+    <div class="store-card"><div class="store-name">📍 Bobo Burgers Nápoles</div><div style="font-size:11px;color:var(--sub)">Store ID: 1930309594</div></div>
+    <div class="store-card"><div class="store-name">📍 Bobo Burgers Condesa</div><div style="font-size:11px;color:var(--sub)">Store ID: 1930186265</div></div>
+    <div class="store-card"><div class="store-name">📍 Bobo Burgers Roma Norte</div><div style="font-size:11px;color:var(--sub)">Store ID: 1930272846</div></div>
+  </div>
+  <div class="charts row2">
+    <div class="chart-box"><h3>Venta Comisionable Mensual (MXN)</h3><canvas id="chart-bb-mensual"></canvas></div>
+    <div class="chart-box"><h3>Órdenes Mensuales</h3><canvas id="chart-bb-ordenes"></canvas></div>
+  </div>
+  <div class="charts" style="margin-top:var(--gap)">
+    <div class="chart-box"><h3>Venta Comisionable Semanal (MXN)</h3><canvas id="chart-bb-semanal"></canvas></div>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Mes</th><th class="right">Órdenes</th><th class="right">Venta Com. (MXN)</th><th class="right">Ticket Prom.</th><th class="right">Δ VC MoM</th></tr></thead>
+      <tbody id="tbody-burgers"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ════════════════════ TAB 5: BOBO CAFÉ ════════════════════ -->
+<div id="tab-cafe" class="tab-panel">
+  <div class="kpis" id="kpis-cafe"></div>
+  <div class="store-grid">
+    <div class="store-card"><div class="store-name">📍 Bobo Café Nápoles</div><div style="font-size:11px;color:var(--sub)">Store ID: 1930314161</div></div>
+    <div class="store-card"><div class="store-name">📍 Bobo Café Condesa</div><div style="font-size:11px;color:var(--sub)">Store ID: 1930296362</div></div>
+    <div class="store-card"><div class="store-name">📍 Bobo Café Roma Norte</div><div style="font-size:11px;color:var(--sub)">Store ID: 1930296361</div></div>
+  </div>
+  <div class="charts row2">
+    <div class="chart-box"><h3>Venta Comisionable Mensual (MXN)</h3><canvas id="chart-bc-mensual"></canvas></div>
+    <div class="chart-box"><h3>Órdenes Mensuales</h3><canvas id="chart-bc-ordenes"></canvas></div>
+  </div>
+  <div class="charts" style="margin-top:var(--gap)">
+    <div class="chart-box"><h3>Venta Comisionable Semanal (MXN)</h3><canvas id="chart-bc-semanal"></canvas></div>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Mes</th><th class="right">Órdenes</th><th class="right">Venta Com. (MXN)</th><th class="right">Ticket Prom.</th><th class="right">Δ VC MoM</th></tr></thead>
+      <tbody id="tbody-cafe"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ════════════════════ TAB 6: TOP PRODUCTOS ════════════════════ -->
+<div id="tab-productos" class="tab-panel">
+  <div class="info-box">📦 Top 8 productos por unidades vendidas (Dic 2025 – 14 Abr 2026) · Fuente: ORDER_PRODUCT_DETAILS</div>
+  <div class="charts row2">
+    <div class="chart-box"><h3>🍔 Bobo Burgers — Revenue por Producto (MXN)</h3><canvas id="chart-prods-bb"></canvas></div>
+    <div class="chart-box"><h3>☕ Bobo Café — Revenue por Producto (MXN)</h3><canvas id="chart-prods-bc"></canvas></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);margin-top:var(--gap)">
+    <div><div class="section-title">🍔 Bobo Burgers — Top 8</div><div class="prod-list" id="prods-bb"></div></div>
+    <div><div class="section-title">☕ Bobo Café — Top 8</div><div class="prod-list" id="prods-bc"></div></div>
+  </div>
+</div>
+
+<!-- ════════════════════ TAB 7: CONTRATO ════════════════════ -->
+<div id="tab-contrato" class="tab-panel">
+  <div class="success-box">📄 Contrato firmado <strong>4 noviembre 2025</strong>, vigente desde <strong>10 diciembre 2025</strong>. Duración: <strong>36 meses</strong>. Firmado por: Iván Cadavid Silva (Rappi) y Carlos Salame Romano (Aliado).</div>
+  <div class="section-title">Condiciones Principales</div>
+  <div class="contract-grid">
+    <div class="c-item"><div class="c-label">Marcas cubiertas</div><div class="c-value">Bobo Burgers + Bobo Café</div></div>
+    <div class="c-item"><div class="c-label">Inicio de vigencia</div><div class="c-value">10 de diciembre 2025</div></div>
+    <div class="c-item"><div class="c-label">Duración contrato</div><div class="c-value">36 meses</div></div>
+    <div class="c-item"><div class="c-label">Comisión Delivery</div><div class="c-value">15% + IVA</div></div>
+    <div class="c-item"><div class="c-label">Período de garantía</div><div class="c-value">6 meses (Dic 2025 – May 2026)</div></div>
+    <div class="c-item"><div class="c-label">Modalidad</div><div class="c-value">Exclusividad con Rappi</div></div>
+    <div class="c-item"><div class="c-label">Bono de firma</div><div class="c-value">$10,000,000 MXN (incl. IVA)</div></div>
+    <div class="c-item"><div class="c-label">Bono de crecimiento</div><div class="c-value">Hasta $11,250,000 MXN</div></div>
+  </div>
+  <div class="section-title">Ventas Garantizadas — Cláusula Décima Octava</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Mes</th><th class="right">Garantía (MXN)</th><th class="right">VC Real (MXN)</th><th class="right">Cumplimiento</th><th>Observación</th></tr></thead>
+      <tbody id="tbody-contrato"></tbody>
+    </table>
+  </div>
+  <div class="section-title" style="margin-top:24px">Garantía Post Período de Gracia (Meses 7–36)</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Condición de sucursales</th><th>Garantía aplicable</th></tr></thead>
+      <tbody>
+        <tr><td>Sin apertura de nuevas sucursales</td><td class="pos">+10% sobre ventas totales del año anterior</td></tr>
+        <tr><td>Apertura en zonas verdes</td><td class="pos">+20% adicional por cada apertura</td></tr>
+        <tr><td>Apertura en zonas rojas</td><td class="neu">+10% adicional por cada apertura</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+<!-- ════════════════════ TAB 8: OPERATIVA ════════════════════ -->
+<div id="tab-operativa" class="tab-panel">
+  <div class="info-box">⚙️ Métricas operativas por tienda · Fuente: <code>FOLLOW_UP_OPS_METRICS</code> · Dic 2025 – Abr 2026* (datos al 19 de abril)</div>
+
+  <div class="ops-filters" id="ops-filter-btns">
+    <button class="ops-btn active" onclick="filterOps('all',this)">Todas las tiendas</button>
+    <button class="ops-btn" onclick="filterOps('BB',this)">🍔 Bobo Burgers</button>
+    <button class="ops-btn" onclick="filterOps('BC',this)">☕ Bobo Café</button>
+  </div>
+
+  <div class="charts row2" style="margin-top:var(--gap)" id="ops-charts-grid">
+    <div class="chart-box"><h3>Defect Rate % por Tienda</h3><canvas id="chart-ops-defect" style="max-height:260px"></canvas></div>
+    <div class="chart-box"><h3>Disponibilidad (AVA) por Tienda</h3><canvas id="chart-ops-ava" style="max-height:260px"></canvas></div>
+  </div>
+  <div class="charts row2" style="margin-top:var(--gap)">
+    <div class="chart-box"><h3>Tiempo Entrega Promedio (min)</h3><canvas id="chart-ops-delivery" style="max-height:260px"></canvas></div>
+    <div class="chart-box"><h3>Cancel Rate % por Tienda</h3><canvas id="chart-ops-cancel" style="max-height:260px"></canvas></div>
+  </div>
+
+  <div class="section-title" style="margin-top:20px">📋 Tabla completa operativa — todos los meses</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Tienda</th><th>Mes</th>
+          <th class="right">Órdenes</th>
+          <th class="right">Defect %</th>
+          <th class="right">Cancel %</th>
+          <th class="right">Cancel Partner %</th>
+          <th class="right">AVA</th>
+          <th class="right">Cocina (min)</th>
+          <th class="right">Entrega (min)</th>
+          <th class="right">Prep (min)</th>
+        </tr>
+      </thead>
+      <tbody id="tbody-operativa"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ════════════════════ TAB 9: CALLOUTS ════════════════════ -->
+<div id="tab-callouts" class="tab-panel">
+  <div class="info-box">🔔 Resumen de alertas y oportunidades por tienda · Último mes disponible: <strong>Abr 2026*</strong> · Criterios: Defect 🟢&lt;3.5% 🟡3.5–5% 🔴&gt;5% · AVA 🟢≥0.95 🟡0.90–0.94 🔴&lt;0.90 · CVR 🟢≥15% 🟡10–15% 🔴&lt;10%</div>
+
+  <div class="kpis" id="kpis-callouts"></div>
+
+  <div class="section-title">🍔 Bobo Burgers — Estado por tienda (Abr 2026*)</div>
+  <div id="callout-cards-bb" class="callout-grid"></div>
+
+  <div class="section-title" style="margin-top:20px">☕ Bobo Café — Estado por tienda (Abr 2026*)</div>
+  <div id="callout-cards-bc" class="callout-grid"></div>
+</div>
+
+</div><!-- /content -->
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════════════════════════
+
+// ── 24M HISTORICAL DATA (from FOLLOW_UP_GROWTH_METRICS_DIMENSIONS)
+// SALES_ML = Venta Comisionable en USD
+const H24 = {
+  BB: [
+    // [mes_label, ordenes, usuarios, vc_usd, ss, op, cvr]
+    ['May 24', 124,  124,  2641,  359,   133,  37.05],
+    ['Jun 24', 333,  331,  6875,  1266,  381,  30.09],
+    ['Jul 24', 455,  451,  9066,  1626,  516,  31.73],
+    ['Ago 24', 1184, 1171, 16453, 6021,  1339, 22.24],
+    ['Sep 24', 606,  600,  12319, 2024,  657,  32.46],
+    ['Oct 24', 706,  700,  14152, 3361,  839,  24.96],
+    ['Nov 24', 1242, 1234, 24054, 6061,  1375, 22.69],
+    ['Dic 24', 977,  967,  19505, 3559,  1060, 29.78],
+    ['Ene 25', 943,  938,  19184, 3878,  1017, 26.22],
+    ['Feb 25', 992,  980,  19716, 3470,  1073, 30.92],
+    ['Mar 25', 1254, 1243, 27077, 4825,  1352, 28.02],
+    ['Abr 25', 1182, 1173, 27812, 4661,  1272, 27.29],
+    ['May 25', 1338, 1325, 33660, 5524,  1442, 26.10],
+    ['Jun 25', 1127, 1108, 28687, 5156,  1262, 24.48],
+    ['Jul 25', 1140, 1132, 28821, 5500,  1245, 22.64],
+    ['Ago 25', 1431, 1424, 38162, 6898,  1544, 22.38],
+    ['Sep 25', 1246, 1232, 33053, 6630,  1405, 21.19],
+    ['Oct 25', 1331, 1322, 35124, 7225,  1459, 20.19],
+    ['Nov 25', 1366, 1354, 36910, 7412,  1481, 19.98],
+    ['Dic 25', 4162, 4094, 94890, 28329, 4679, 16.52],
+    ['Ene 26', 5146, 4982, 132390,30347, 5773, 19.02],
+    ['Feb 26', 7999, 7826, 142388,71725, 9276, 12.93],
+    ['Mar 26', 9223, 9092, 151854,93813, 10439,11.13],
+    ['Abr 26*', 5149, 5069, 78175, 75049, 5816, 7.75],
+  ],
+  BC: [
+    // Bobo Café starts Aug 2025 (index 15 in the combined 24M)
+    // null for May24–Jul25
+    ['Ago 25', 12,   12,   222,   30,    12,   40.00],
+    ['Sep 25', 71,   70,   1337,  384,   76,   19.79],
+    ['Oct 25', 63,   63,   1097,  350,   76,   21.71],
+    ['Nov 25', 167,  166,  3347,  812,   178,  21.92],
+    ['Dic 25', 1075, 1063, 22397, 8708,  1187, 13.63],
+    ['Ene 26', 1508, 1441, 30528, 9996,  1690, 16.91],
+    ['Feb 26', 2999, 2935, 42388, 27644, 3475, 12.57],
+    ['Mar 26', 3085, 2992, 49319, 31734, 3438, 10.83],
+    ['Abr 26*', 1621, 1602, 20072, 22140, 1794, 8.10],
+  ]
+};
+
+// BC starts at index 15 in H24.BB (Ago 25 = index 15)
+const BC_START_IDX = 15;
+
+// For guaranteed comparison (MXN) — from ORDER_DIMENSIONS
+const MESES = ['Dic 2025','Ene 2026','Feb 2026','Mar 2026','Abr 2026*'];
+const GARANTIAS_MXN = [3140977, 3695708, 3843537, 4025693, 4217124];
+const META_MAYO = 4450873;
+const VC_BB_MXN = [1974865, 2759432, 3083004, 3374931, 1919327];
+const VC_BC_MXN = [470032,  650716,  901918,  1061927, 526340];
+const VC_TOTAL_MXN = VC_BB_MXN.map((v,i) => v + VC_BC_MXN[i]);
+const ORDENES_BB = [4162, 5155, 8005, 9209, 5149];
+const ORDENES_BC = [1075, 1508, 2999, 3085, 1654];
+const AOV_BB = [474.50, 535.29, 385.13, 366.48, 372.77];
+const AOV_BC = [437.24, 431.51, 300.74, 344.22, 318.22];
+
+// Weekly semanal (MXN, from ORDER_DIMENSIONS)
+const SEMANAS = ['Dic 1','Dic 8','Dic 15','Dic 22','Dic 29','Ene 5','Ene 12','Ene 19','Ene 26','Feb 2','Feb 9','Feb 16','Feb 23','Mar 2','Mar 9','Mar 16','Mar 23','Mar 30','Abr 6','Abr 13'];
+const VC_SEM_BB = [502872,628693,513202,235789,318781,416307,580919,1006617,635738,797617,797509,676822,857711,742399,791700,721384,734054,710744,778718,663981];
+const VC_SEM_BC = [71802,149868,145481,62284,85671,91678,102984,260465,180687,193027,206653,179865,326480,261545,241016,231209,223921,217955,178131,193764];
+
+// Top products
+const PRODS_BB = [
+  {name:'Bobo burger sencilla',cat:'Plato Fuerte',units:14650,revenue:2335892},
+  {name:'Papas fritas',cat:'Acompañamiento',units:9765,revenue:766780},
+  {name:'Bobo burger doble',cat:'Plato Fuerte',units:8589,revenue:2086058},
+  {name:'Papas curly',cat:'Acompañamiento',units:5724,revenue:582088},
+  {name:'Beer fries',cat:'Acompañamiento',units:4558,revenue:401814},
+  {name:'Oklahoma style smash',cat:'Plato Fuerte',units:3618,revenue:721016},
+  {name:'Oklahoma smash doble',cat:'Plato Fuerte',units:2183,revenue:649789},
+  {name:'Pollo frito',cat:'Plato Fuerte',units:1775,revenue:358745},
+];
+const PRODS_BC = [
+  {name:'Breakfast burrito',cat:'Plato Fuerte',units:2966,revenue:394654},
+  {name:'Pancake bobo',cat:'Plato Fuerte',units:2722,revenue:570325},
+  {name:'Chilaquiles clasicos',cat:'Plato Fuerte',units:1566,revenue:311031},
+  {name:'English muffin',cat:'Plato Fuerte',units:1412,revenue:193014},
+  {name:'Mini pancake',cat:'Plato Fuerte',units:903,revenue:142986},
+  {name:'Burrito de asada',cat:'Acompañamiento',units:881,revenue:188534},
+  {name:'Hashbrown bobo',cat:'Otro',units:792,revenue:55440},
+];
+
+// ── OPERATIONAL DATA per store (FOLLOW_UP_OPS_METRICS)
+// monthly: [mes, ordenes, defect_rate%, cancel_rate%, cancel_partner%, ava, cooking_min, delivery_min, prep_min]
+const OPS_STORES = [
+  {id:'1930309594',name:'Bobo Burgers Nápoles',brand:'BB',monthly:[
+    ['Dic 25',1561,6.41,1.15,1.15,0.92,15.5,50.4,18.7],
+    ['Ene 26',1796,4.23,1.61,1.61,0.98,15.3,43.9,18.8],
+    ['Feb 26',2804,3.71,0.64,0.64,0.96,19.1,46.8,21.8],
+    ['Mar 26',2935,2.49,0.51,0.51,0.99,17.1,42.9,19.4],
+    ['Abr 26*',1607,2.49,0.12,0.06,0.99,16.9,39.7,18.6]]},
+  {id:'1930186265',name:'Bobo Burgers Condesa',brand:'BB',monthly:[
+    ['Dic 25',1429,6.51,0.00,0.00,0.96,15.4,43.8,18.9],
+    ['Ene 26',1751,4.85,0.17,0.11,0.99,15.1,38.9,19.2],
+    ['Feb 26',2491,5.46,0.32,0.32,0.95,15.4,42.1,20.5],
+    ['Mar 26',2384,3.65,0.13,0.08,0.98,15.2,36.6,18.8],
+    ['Abr 26*',1290,4.73,0.16,0.00,0.99,15.0,35.9,18.3]]},
+  {id:'1930272846',name:'Bobo Burgers Roma Norte',brand:'BB',monthly:[
+    ['Dic 25',1237,4.77,0.32,0.32,0.85,15.4,49.8,19.1],
+    ['Ene 26',1653,3.69,0.67,0.54,0.92,14.6,45.0,19.8],
+    ['Feb 26',2808,4.52,0.61,0.39,0.85,13.5,53.0,20.9],
+    ['Mar 26',4014,3.56,0.30,0.15,0.95,15.8,50.7,19.4],
+    ['Abr 26*',2298,3.48,1.17,1.09,0.92,16.4,49.5,19.1]]},
+  {id:'1930314161',name:'Bobo Café Nápoles',brand:'BC',monthly:[
+    ['Dic 25',422,4.74,0.24,0.24,0.99,11.1,47.2,15.1],
+    ['Ene 26',574,4.01,0.52,0.52,0.96,12.0,43.2,17.3],
+    ['Feb 26',968,4.03,0.31,0.31,0.96,16.1,45.4,20.1],
+    ['Mar 26',1084,3.51,0.09,0.09,0.99,16.6,41.7,19.3],
+    ['Abr 26*',556,3.06,0.54,0.54,0.99,16.7,36.0,19.2]]},
+  {id:'1930296362',name:'Bobo Café Condesa',brand:'BC',monthly:[
+    ['Dic 25',320,6.25,0.00,0.00,1.00,13.7,47.4,17.6],
+    ['Ene 26',495,4.44,1.21,0.81,0.93,13.2,41.0,16.1],
+    ['Feb 26',1024,6.15,0.59,0.59,0.96,13.1,43.5,16.6],
+    ['Mar 26',1011,4.15,0.40,0.40,0.99,13.3,44.0,16.7],
+    ['Abr 26*',486,3.70,0.21,0.21,0.95,14.3,38.7,19.2]]},
+  {id:'1930296361',name:'Bobo Café Roma Norte',brand:'BC',monthly:[
+    ['Dic 25',349,7.74,0.00,0.00,0.99,14.8,49.7,20.6],
+    ['Ene 26',455,10.77,0.66,0.44,0.98,14.8,44.7,20.7],
+    ['Feb 26',1058,8.32,1.04,0.95,0.98,14.9,50.8,24.1],
+    ['Mar 26',1016,4.63,0.30,0.10,0.99,14.8,49.7,21.9],
+    ['Abr 26*',587,5.96,0.51,0.34,1.00,14.5,39.5,20.0]]}
+];
+
+// ── COMMERCIAL DATA per store (FOLLOW_UP_GROWTH_METRICS_DIMENSIONS)
+// monthly: [mes, ordenes, usuarios, vc_usd, ss, cvr_pct, mkd_usd]
+const COMM_STORES = [
+  {id:'1930309594',name:'Bobo Burgers Nápoles',brand:'BB',monthly:[
+    ['Dic 25',1534,1497,36047,12602,13.66,0],
+    ['Ene 26',1785,1725,47047,11879,16.52,0],
+    ['Feb 26',2778,2719,47442,21592,14.40,2160],
+    ['Mar 26',2917,2867,48875,25015,12.98,2416],
+    ['Abr 26*',1597,1567,24110,18346,9.58,63]]},
+  {id:'1930186265',name:'Bobo Burgers Condesa',brand:'BB',monthly:[
+    ['Dic 25',1400,1390,34193,8284,19.27,0],
+    ['Ene 26',1728,1691,46325,8614,22.58,0],
+    ['Feb 26',2466,2407,48466,15560,18.25,1673],
+    ['Mar 26',2365,2329,49731,14551,18.09,2121],
+    ['Abr 26*',1284,1266,22795,11003,13.12,70]]},
+  {id:'1930272846',name:'Bobo Burgers Roma Norte',brand:'BB',monthly:[
+    ['Dic 25',1228,1207,24651,7443,18.30,0],
+    ['Ene 26',1633,1566,39019,9854,18.94,0],
+    ['Feb 26',2755,2700,46481,34573,9.62,1993],
+    ['Mar 26',3941,3896,59135,54247,8.40,3091],
+    ['Abr 26*',2268,2236,31270,45700,5.72,111]]},
+  {id:'1930314161',name:'Bobo Café Nápoles',brand:'BC',monthly:[
+    ['Dic 25',416,411,8517,3549,12.85,0],
+    ['Ene 26',573,554,12068,4132,15.46,0],
+    ['Feb 26',960,945,13548,9153,12.04,0],
+    ['Mar 26',1080,1069,18197,11478,10.25,0],
+    ['Abr 26*',554,544,7162,7741,7.85,0]]},
+  {id:'1930296362',name:'Bobo Café Condesa',brand:'BC',monthly:[
+    ['Dic 25',311,306,6794,2069,17.16,0],
+    ['Ene 26',484,449,9634,2614,20.89,0],
+    ['Feb 26',998,970,14619,7700,15.45,0],
+    ['Mar 26',999,935,18343,7369,15.42,0],
+    ['Abr 26*',486,482,6874,5388,9.82,0]]},
+  {id:'1930296361',name:'Bobo Café Roma Norte',brand:'BC',monthly:[
+    ['Dic 25',348,346,7087,3090,12.17,0],
+    ['Ene 26',451,438,8825,3250,15.54,0],
+    ['Feb 26',1041,1020,14221,10791,10.96,0],
+    ['Mar 26',1006,988,14691,12887,8.73,0],
+    ['Abr 26*',581,576,6036,9011,7.29,0]]}
+];
+
+// ══════════════════════════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════════════════════════
+function fmt(n){if(n>=1e6)return '$'+(n/1e6).toFixed(2)+'M';if(n>=1e3)return '$'+(n/1e3).toFixed(1)+'K';return '$'+Math.round(n).toLocaleString();}
+function fmtFull(n){return '$'+Math.round(n).toLocaleString('es-MX');}
+function fmtUSD(n){if(n>=1e6)return'$'+(n/1e6).toFixed(2)+'M USD';if(n>=1e3)return'$'+(n/1e3).toFixed(1)+'K USD';return'$'+Math.round(n).toLocaleString()+' USD';}
+function pct(a,b){return b>0?((a/b)*100).toFixed(1)+'%':'—';}
+function pctNum(a,b){return b>0?(a/b)*100:0;}
+function colorPct(p){if(p>=100)return'pos';if(p>=85)return'neu';return'neg';}
+const CO={responsive:true,plugins:{legend:{labels:{color:'#8892b0',font:{size:11}}}},scales:{x:{ticks:{color:'#8892b0',font:{size:10}},grid:{color:'#2a305044'}},y:{ticks:{color:'#8892b0',font:{size:10}},grid:{color:'#2a305044'}}}};
+function switchTab(id){document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById('tab-'+id).classList.add('active');event.target.classList.add('active');}
+function kpiHtml(label,value,sub,sc){return`<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div><div class="kpi-sub ${sc||''}">${sub}</div></div>`;}
+
+// ══════════════════════════════════════════════════════════════════
+//  TAB 1 — 24 MESES
+// ══════════════════════════════════════════════════════════════════
+function renderHist24(){
+  const labels = H24.BB.map(r=>r[0]);
+  const bbOrd = H24.BB.map(r=>r[1]);
+  const bbVC  = H24.BB.map(r=>r[2]);  // VC USD
+  const bbSS  = H24.BB.map(r=>r[3]);
+  const bbCVR = H24.BB.map(r=>r[5]);
+  const bbUsr = H24.BB.map(r=>r[2]); // usuarios
+
+  // BC aligned to 24M (null for first 15 months)
+  const bcOrd = labels.map((_,i)=> i>=BC_START_IDX ? H24.BC[i-BC_START_IDX][1] : null);
+  const bcVC  = labels.map((_,i)=> i>=BC_START_IDX ? H24.BC[i-BC_START_IDX][3] : null);
+  const bcSS  = labels.map((_,i)=> i>=BC_START_IDX ? H24.BC[i-BC_START_IDX][4] : null);
+  const bcCVR = labels.map((_,i)=> i>=BC_START_IDX ? H24.BC[i-BC_START_IDX][6] : null);
+  const bcUsr = labels.map((_,i)=> i>=BC_START_IDX ? H24.BC[i-BC_START_IDX][2] : null);
+
+  // KPIs (total BB+BC for period with contract: Dec 25–Mar 26)
+  const totOrd = H24.BB.slice(19,23).reduce((a,r)=>a+r[1],0) + H24.BC.slice(4,8).reduce((a,r)=>a+r[1],0);
+  const totVC  = H24.BB.slice(19,23).reduce((a,r)=>a+r[3],0) + H24.BC.slice(4,8).reduce((a,r)=>a+r[3],0);
+  const totSS  = H24.BB.slice(19,23).reduce((a,r)=>a+r[4],0) + H24.BC.slice(4,8).reduce((a,r)=>a+r[4],0);
+  const avgCVR_BB = (H24.BB.slice(19,23).reduce((a,r)=>a+r[6],0)/4).toFixed(1);
+  const totUsr = H24.BB.slice(19,23).reduce((a,r)=>a+r[2],0) + H24.BC.slice(4,8).reduce((a,r)=>a+r[2],0);
+
+  document.getElementById('kpis-hist24').innerHTML = [
+    kpiHtml('Órdenes Totales (Dic–Mar)','37,599','Bobo Burgers + Bobo Café','acc'),
+    kpiHtml('Venta Comisionable',fmtUSD(Math.round(totVC)),'Dic 2025 – Mar 2026','acc'),
+    kpiHtml('CVR Prom. BB (Dic–Mar)',avgCVR_BB+'%','Órdenes / Sesiones','neu'),
+    kpiHtml('Tráfico Total (SS)',totSS.toLocaleString(),'Sesiones Dic–Mar','pos'),
+    kpiHtml('Usuarios Únicos BB (Mar 26)','9,092','Máximo histórico','pos'),
+    kpiHtml('Inicio Bobo Café','Ago 2025','9 meses de historial','acc'),
+  ].join('');
+
+  // Insights
+  document.getElementById('insights-hist24').innerHTML = [
+    `<div class="insight"><strong>📈 Lanzamiento contrato Dic 2025</strong>Órdenes BB saltaron de 1,366 (Nov) a 4,162 (Dic): +205% MoM. El contrato trajo tracción inmediata.</div>`,
+    `<div class="insight"><strong>📉 CVR en declive post-contrato</strong>BB pasó de 19.98% CVR (Nov 25) a 11.13% (Mar 26). Más tráfico de menor intención (campañas/promos).</div>`,
+    `<div class="insight"><strong>🚀 Tráfico Feb–Mar disparado</strong>Sesiones BB: 71,725 (Feb) → 93,813 (Mar). Campañas de activación generan alto tráfico.</div>`,
+    `<div class="insight"><strong>☕ Bobo Café: ramp-up sólido</strong>De 12 órdenes (Ago 25) a 3,085 (Mar 26): +25,608%. VC subió de $222 a $49,319 USD en 8 meses.</div>`,
+  ].join('');
+
+  // Charts
+  new Chart(document.getElementById('chart-24-ordenes'),{type:'bar',data:{labels,datasets:[
+    {label:'Bobo Burgers',data:bbOrd,backgroundColor:'#e8421466',borderColor:'#e84214',borderWidth:1,borderRadius:3},
+    {label:'Bobo Café',data:bcOrd,backgroundColor:'#7c83fd66',borderColor:'#7c83fd',borderWidth:1,borderRadius:3}
+  ]},options:{...CO,scales:{...CO.scales,x:{...CO.scales.x,stacked:true},y:{...CO.scales.y,stacked:true}}}});
+
+  new Chart(document.getElementById('chart-24-vc'),{type:'bar',data:{labels,datasets:[
+    {label:'BB Venta Com. (USD)',data:H24.BB.map(r=>r[3]),backgroundColor:'#e8421466',borderColor:'#e84214',borderWidth:1,borderRadius:3},
+    {label:'BC Venta Com. (USD)',data:bcVC,backgroundColor:'#7c83fd66',borderColor:'#7c83fd',borderWidth:1,borderRadius:3}
+  ]},options:{...CO,scales:{...CO.scales,x:{...CO.scales.x,stacked:true},y:{...CO.scales.y,stacked:true,ticks:{...CO.scales.y.ticks,callback:v=>v>=1000?'$'+(v/1000).toFixed(0)+'K':'$'+v}}}}});
+
+  new Chart(document.getElementById('chart-24-trafico'),{type:'bar',data:{labels,datasets:[
+    {label:'Sesiones BB',data:bbSS,backgroundColor:'#ff9a3c66',borderColor:'#ff9a3c',borderWidth:1,borderRadius:3},
+    {label:'Sesiones BC',data:bcSS,backgroundColor:'#00e5a066',borderColor:'#00e5a0',borderWidth:1,borderRadius:3}
+  ]},options:{...CO,scales:{...CO.scales,x:{...CO.scales.x,stacked:true},y:{...CO.scales.y,stacked:true,ticks:{...CO.scales.y.ticks,callback:v=>v>=1000?(v/1000).toFixed(0)+'K':v}}}}});
+
+  new Chart(document.getElementById('chart-24-cvr'),{type:'line',data:{labels,datasets:[
+    {label:'CVR Bobo Burgers %',data:bbCVR,borderColor:'#e84214',backgroundColor:'#e8421422',fill:false,tension:0.4,pointRadius:3,borderWidth:2},
+    {label:'CVR Bobo Café %',data:bcCVR,borderColor:'#7c83fd',backgroundColor:'#7c83fd22',fill:false,tension:0.4,pointRadius:3,borderWidth:2}
+  ]},options:{...CO,scales:{...CO.scales,y:{...CO.scales.y,ticks:{...CO.scales.y.ticks,callback:v=>v+'%'}}}}});
+
+  new Chart(document.getElementById('chart-24-usuarios'),{type:'line',data:{labels,datasets:[
+    {label:'Usuarios Bobo Burgers',data:H24.BB.map(r=>r[2]),borderColor:'#e84214',backgroundColor:'#e8421422',fill:true,tension:0.4,pointRadius:2,borderWidth:2},
+    {label:'Usuarios Bobo Café',data:bcUsr,borderColor:'#7c83fd',backgroundColor:'#7c83fd22',fill:true,tension:0.4,pointRadius:2,borderWidth:2}
+  ]},options:{...CO,scales:{...CO.scales,y:{...CO.scales.y,ticks:{...CO.scales.y.ticks,callback:v=>v>=1000?(v/1000).toFixed(0)+'K':v}}}}});
+
+  // Table
+  const tbody = document.getElementById('tbody-hist24');
+  let rows = '';
+  H24.BB.forEach((r,i) => {
+    const vcPerOrd = r[1]>0?(r[3]/r[1]).toFixed(1):'—';
+    rows += `<tr><td><strong>${r[0]}</strong></td><td><span style="color:#ff7850">🍔 Bobo Burgers</span></td><td class="right">${r[1].toLocaleString()}</td><td class="right">${r[2].toLocaleString()}</td><td class="right acc">$${r[3].toLocaleString()}</td><td class="right">${r[4].toLocaleString()}</td><td class="right">${r[5].toLocaleString()}</td><td class="right ${r[6]>=20?'pos':r[6]>=12?'neu':'neg'}">${r[6]}%</td><td class="right">$${vcPerOrd}</td></tr>`;
+  });
+  H24.BC.forEach(r => {
+    const vcPerOrd = r[1]>0?(r[3]/r[1]).toFixed(1):'—';
+    rows += `<tr><td><strong>${r[0]}</strong></td><td><span style="color:var(--accent)">☕ Bobo Café</span></td><td class="right">${r[1].toLocaleString()}</td><td class="right">${r[2].toLocaleString()}</td><td class="right acc">$${r[3].toLocaleString()}</td><td class="right">${r[4].toLocaleString()}</td><td class="right">${r[5].toLocaleString()}</td><td class="right ${r[6]>=20?'pos':r[6]>=12?'neu':'neg'}">${r[6]}%</td><td class="right">$${vcPerOrd}</td></tr>`;
+  });
+  tbody.innerHTML = rows;
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  TAB 2 — OVERVIEW
+// ══════════════════════════════════════════════════════════════════
+function renderOverview(){
+  const vcComplete=VC_TOTAL_MXN.slice(0,4).reduce((a,b)=>a+b,0);
+  const metaComplete=GARANTIAS_MXN.slice(0,4).reduce((a,b)=>a+b,0);
+  const cumPct=pctNum(vcComplete,metaComplete);
+  document.getElementById('kpis-overview').innerHTML=[
+    kpiHtml('VC Total (Dic–Mar)',fmt(vcComplete),'vs meta '+fmt(metaComplete),colorPct(cumPct)),
+    kpiHtml('Cumplimiento garantía',cumPct.toFixed(1)+'%','4 meses completos',colorPct(cumPct)),
+    kpiHtml('VC Bobo Burgers',fmt(VC_BB_MXN.slice(0,4).reduce((a,b)=>a+b,0)),ORDENES_BB.slice(0,4).reduce((a,b)=>a+b,0).toLocaleString()+' órdenes','acc'),
+    kpiHtml('VC Bobo Café',fmt(VC_BC_MXN.slice(0,4).reduce((a,b)=>a+b,0)),ORDENES_BC.slice(0,4).reduce((a,b)=>a+b,0).toLocaleString()+' órdenes','acc'),
+    kpiHtml('Meses bajo garantía','2 de 4','Dic y Ene debajo','neg'),
+    kpiHtml('Meses sobre garantía','2 de 4','Feb y Mar arriba','pos'),
+  ].join('');
+  const MESES_S=['Dic 25','Ene 26','Feb 26','Mar 26','Abr 26*'];
+  new Chart(document.getElementById('chart-gmv-vs-meta'),{type:'bar',data:{labels:MESES_S,datasets:[
+    {label:'VC Real (MXN)',data:VC_TOTAL_MXN,backgroundColor:'#7c83fd88',borderColor:'#7c83fd',borderWidth:1.5,borderRadius:4},
+    {label:'Garantía',data:GARANTIAS_MXN,type:'line',borderColor:'#ffd166',borderWidth:2,pointBackgroundColor:'#ffd166',fill:false,tension:0.3}
+  ]},options:{...CO,scales:{...CO.scales,y:{...CO.scales.y,ticks:{...CO.scales.y.ticks,callback:v=>fmt(v)}}}}});
+  const vcBBT=VC_BB_MXN.slice(0,4).reduce((a,b)=>a+b,0), vcBCT=VC_BC_MXN.slice(0,4).reduce((a,b)=>a+b,0);
+  new Chart(document.getElementById('chart-mix-brand'),{type:'doughnut',data:{labels:['Bobo Burgers','Bobo Café'],datasets:[{data:[vcBBT,vcBCT],backgroundColor:['#e8421488','#7c83fd88'],borderColor:['#e84214','#7c83fd'],borderWidth:2}]},options:{responsive:true,plugins:{legend:{labels:{color:'#8892b0',font:{size:12}}},tooltip:{callbacks:{label:ctx=>' '+fmt(ctx.raw)+' ('+((ctx.raw/(vcBBT+vcBCT))*100).toFixed(1)+'%)' }}}}});
+  new Chart(document.getElementById('chart-vc-semanal'),{type:'bar',data:{labels:SEMANAS,datasets:[
+    {label:'Bobo Burgers',data:VC_SEM_BB,backgroundColor:'#e8421466',borderColor:'#e84214',borderWidth:1,borderRadius:3},
+    {label:'Bobo Café',data:VC_SEM_BC,backgroundColor:'#7c83fd66',borderColor:'#7c83fd',borderWidth:1,borderRadius:3}
+  ]},options:{...CO,scales:{...CO.scales,x:{...CO.scales.x,stacked:true},y:{...CO.scales.y,stacked:true,ticks:{...CO.scales.y.ticks,callback:v=>fmt(v)}}}}});
+  const tbody=document.getElementById('tbody-overview');
+  tbody.innerHTML=MESES.map((mes,i)=>{
+    const p=pctNum(VC_TOTAL_MXN[i],GARANTIAS_MXN[i]);
+    const gap=VC_TOTAL_MXN[i]-GARANTIAS_MXN[i];
+    const isP=i===4;
+    const tag=isP?`<span class="tag tag-yellow">Parcial</span>`:p>=100?`<span class="tag tag-green">✅ Sobre meta</span>`:`<span class="tag tag-red">⚠️ Bajo meta</span>`;
+    const gapStr=isP?'—':gap>0?`<span class="pos">+${fmtFull(gap)}</span>`:`<span class="neg">${fmtFull(gap)}</span>`;
+    return`<tr><td><strong>${mes}</strong></td><td class="right">${fmtFull(VC_BB_MXN[i])}</td><td class="right acc">${fmtFull(VC_BC_MXN[i])}</td><td class="right"><strong>${fmtFull(VC_TOTAL_MXN[i])}</strong></td><td class="right neu">${fmtFull(GARANTIAS_MXN[i])}</td><td class="right ${colorPct(p)}">${isP?'~':'' }${pct(VC_TOTAL_MXN[i],GARANTIAS_MXN[i])}</td><td class="right">${gapStr}</td><td>${tag}</td></tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  TAB 3 — GARANTÍA
+// ══════════════════════════════════════════════════════════════════
+function renderGarantia(){
+  const dicGap=VC_TOTAL_MXN[0]-GARANTIAS_MXN[0];
+  const eneGap=VC_TOTAL_MXN[1]-GARANTIAS_MXN[1];
+  const totalDebt=Math.min(dicGap,0)+Math.min(eneGap,0);
+  const totalSurplus=Math.max(VC_TOTAL_MXN[2]-GARANTIAS_MXN[2],0)+Math.max(VC_TOTAL_MXN[3]-GARANTIAS_MXN[3],0);
+  document.getElementById('kpis-garantia').innerHTML=[
+    kpiHtml('Deuda garantía acumulada',fmtFull(Math.abs(totalDebt)),'Dic + Ene bajo meta','neg'),
+    kpiHtml('Excedente acumulado',fmtFull(totalSurplus),'Feb + Mar sobre meta','pos'),
+    kpiHtml('Garantía Mayo 2026',fmtFull(META_MAYO),'Último mes de gracia','neu'),
+    kpiHtml('Período de gracia','6 meses','Dic 2025 – May 2026','acc'),
+  ].join('');
+  const container=document.getElementById('guarantee-rows');
+  container.innerHTML=MESES.map((mes,i)=>{
+    const p=pctNum(VC_TOTAL_MXN[i],GARANTIAS_MXN[i]);
+    const gap=VC_TOTAL_MXN[i]-GARANTIAS_MXN[i];
+    const isP=i===4;
+    const cls=isP?'partial':p>=100?'above':'below';
+    const fillW=Math.min(p,110).toFixed(1);
+    const badge=isP?`<span class="gap-badge partial-b">Mes en curso</span>`:gap>0?`<span class="gap-badge surplus">Excedente +${fmtFull(gap)}</span>`:`<span class="gap-badge deficit">Déficit ${fmtFull(gap)}</span>`;
+    return`<div class="grow ${cls}"><div class="grow-header"><div><span class="grow-month">${mes}</span>${isP?' <span style="font-size:11px;color:var(--sub)">(datos al 19 de abril)</span>':''}</div><div style="display:flex;gap:10px;align-items:center">${badge}<span class="grow-pct ${cls}">${p.toFixed(1)}%</span></div></div><div class="gbar"><div class="gbar-fill ${cls}" style="width:${fillW}%"></div></div><div class="grow-detail"><span>VC Real: <strong>${fmtFull(VC_TOTAL_MXN[i])}</strong></span><span>Garantía: <strong>${fmtFull(GARANTIAS_MXN[i])}</strong></span><span>🍔 Burgers: <strong>${fmtFull(VC_BB_MXN[i])}</strong></span><span>☕ Café: <strong>${fmtFull(VC_BC_MXN[i])}</strong></span></div></div>`;
+  }).join('');
+  const MESES_S=['Dic 25','Ene 26','Feb 26','Mar 26','Abr 26*'];
+  new Chart(document.getElementById('chart-garantia-barras'),{type:'bar',data:{labels:MESES_S,datasets:[
+    {label:'VC Real (MXN)',data:VC_TOTAL_MXN,backgroundColor:VC_TOTAL_MXN.map((v,i)=>i===4?'#ffd16666':v>=GARANTIAS_MXN[i]?'#00e5a066':'#ff6b6b66'),borderColor:VC_TOTAL_MXN.map((v,i)=>i===4?'#ffd166':v>=GARANTIAS_MXN[i]?'#00e5a0':'#ff6b6b'),borderWidth:2,borderRadius:4},
+    {label:'Garantía Contrato',data:GARANTIAS_MXN,type:'line',borderColor:'#ffd166',borderDash:[6,3],borderWidth:2,pointBackgroundColor:'#ffd166',fill:false,tension:0}
+  ]},options:{...CO,scales:{...CO.scales,y:{...CO.scales.y,ticks:{...CO.scales.y.ticks,callback:v=>fmt(v)}}}}});
+  new Chart(document.getElementById('chart-garantia-pct'),{type:'bar',data:{labels:MESES_S,datasets:[{label:'% Cumplimiento',data:VC_TOTAL_MXN.map((v,i)=>pctNum(v,GARANTIAS_MXN[i]).toFixed(1)),backgroundColor:VC_TOTAL_MXN.map((v,i)=>i===4?'#ffd16666':v>=GARANTIAS_MXN[i]?'#00e5a066':'#ff6b6b66'),borderColor:VC_TOTAL_MXN.map((v,i)=>i===4?'#ffd166':v>=GARANTIAS_MXN[i]?'#00e5a0':'#ff6b6b'),borderWidth:2,borderRadius:4}]},options:{...CO,scales:{...CO.scales,y:{...CO.scales.y,min:0,max:120,ticks:{...CO.scales.y.ticks,callback:v=>v+'%'}}}}});
+  const tbody=document.getElementById('tbody-garantia');
+  tbody.innerHTML=MESES.map((mes,i)=>{
+    const p=pctNum(VC_TOTAL_MXN[i],GARANTIAS_MXN[i]);
+    const gap=VC_TOTAL_MXN[i]-GARANTIAS_MXN[i];
+    const isP=i===4;
+    const tag=isP?`<span class="tag tag-yellow">En curso</span>`:p>=100?`<span class="tag tag-green">✅ Cumplida</span>`:`<span class="tag tag-red">⚠️ Incumplida</span>`;
+    const gapStr=isP?'<span class="neu">Parcial</span>':gap>0?`<span class="pos">+${fmtFull(gap)}</span>`:`<span class="neg">${fmtFull(gap)}</span>`;
+    const accion=isP?'—':gap>=0?'<span class="pos">Sin acción requerida</span>':'<span class="neg">Rappi asume diferencia</span>';
+    return`<tr><td><strong>${mes}</strong></td><td class="right">${fmtFull(VC_TOTAL_MXN[i])}</td><td class="right neu">${fmtFull(GARANTIAS_MXN[i])}</td><td class="right ${colorPct(p)}">${p.toFixed(1)}%</td><td class="right">${gapStr}</td><td>${tag}</td><td>${accion}</td></tr>`;
+  }).join('')+`<tr style="background:#ffd16608"><td><strong>Mayo 2026</strong> <span style="font-size:10px;color:var(--sub)">(pendiente)</span></td><td class="right">—</td><td class="right neu">${fmtFull(META_MAYO)}</td><td class="right neu" colspan="4">Mes no iniciado</td></tr>`;
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  TAB 4 — BOBO BURGERS
+// ══════════════════════════════════════════════════════════════════
+function renderBurgers(){
+  const totVC=VC_BB_MXN.slice(0,4).reduce((a,b)=>a+b,0);
+  const totOrd=ORDENES_BB.slice(0,4).reduce((a,b)=>a+b,0);
+  const MESES_S=['Dic 25','Ene 26','Feb 26','Mar 26','Abr 26*'];
+  document.getElementById('kpis-burgers').innerHTML=[
+    kpiHtml('VC Total (Dic–Mar)',fmt(totVC),'4 meses completos','acc'),
+    kpiHtml('Órdenes Totales',totOrd.toLocaleString(),'Dic–Mar','pos'),
+    kpiHtml('Ticket Promedio','$'+Math.round(totVC/totOrd),'MXN','neu'),
+    kpiHtml('Tiendas activas','3','Nápoles · Condesa · Roma Norte','acc'),
+    kpiHtml('VC Abr (parcial)',fmt(VC_BB_MXN[4]),'Hasta Apr 19','neu'),
+    kpiHtml('Crecimiento Dic→Mar','+'+((VC_BB_MXN[3]/VC_BB_MXN[0]-1)*100).toFixed(0)+'%','VC mensual','pos'),
+  ].join('');
+  new Chart(document.getElementById('chart-bb-mensual'),{type:'bar',data:{labels:MESES_S,datasets:[{label:'VC Bobo Burgers (MXN)',data:VC_BB_MXN,backgroundColor:'#e8421466',borderColor:'#e84214',borderWidth:2,borderRadius:4}]},options:{...CO,scales:{...CO.scales,y:{...CO.scales.y,ticks:{...CO.scales.y.ticks,callback:v=>fmt(v)}}}}});
+  new Chart(document.getElementById('chart-bb-ordenes'),{type:'line',data:{labels:MESES_S,datasets:[{label:'Órdenes',data:ORDENES_BB,borderColor:'#e84214',backgroundColor:'#e8421422',fill:true,tension:0.4,pointBackgroundColor:'#e84214',borderWidth:2}]},options:{...CO}});
+  new Chart(document.getElementById('chart-bb-semanal'),{type:'line',data:{labels:SEMANAS,datasets:[{label:'VC Semanal BB (MXN)',data:VC_SEM_BB,borderColor:'#e84214',backgroundColor:'#e8421422',fill:true,tension:0.4,pointRadius:3,borderWidth:2}]},options:{...CO,scales:{...CO.scales,y:{...CO.scales.y,ticks:{...CO.scales.y.ticks,callback:v=>fmt(v)}}}}});
+  const MESES_L=['Dic 2025','Ene 2026','Feb 2026','Mar 2026','Abr 2026*'];
+  document.getElementById('tbody-burgers').innerHTML=MESES_L.map((mes,i)=>{
+    const prev=i>0?VC_BB_MXN[i-1]:null;
+    const delta=prev?((VC_BB_MXN[i]/prev-1)*100).toFixed(1):'—';
+    const dHtml=prev?`<span class="${VC_BB_MXN[i]>=prev?'pos':'neg'}">${VC_BB_MXN[i]>=prev?'+':''}${delta}%</span>`:'—';
+    return`<tr><td>${mes}</td><td class="right">${ORDENES_BB[i].toLocaleString()}</td><td class="right">${fmtFull(VC_BB_MXN[i])}</td><td class="right">$${AOV_BB[i].toFixed(0)}</td><td class="right">${dHtml}</td></tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  TAB 5 — BOBO CAFÉ
+// ══════════════════════════════════════════════════════════════════
+function renderCafe(){
+  const totVC=VC_BC_MXN.slice(0,4).reduce((a,b)=>a+b,0);
+  const totOrd=ORDENES_BC.slice(0,4).reduce((a,b)=>a+b,0);
+  const MESES_S=['Dic 25','Ene 26','Feb 26','Mar 26','Abr 26*'];
+  document.getElementById('kpis-cafe').innerHTML=[
+    kpiHtml('VC Total (Dic–Mar)',fmt(totVC),'4 meses completos','acc'),
+    kpiHtml('Órdenes Totales',totOrd.toLocaleString(),'Dic–Mar','pos'),
+    kpiHtml('Ticket Promedio','$'+Math.round(totVC/totOrd),'MXN','neu'),
+    kpiHtml('Tiendas activas','3','Nápoles · Condesa · Roma Norte','acc'),
+    kpiHtml('VC Abr (parcial)',fmt(VC_BC_MXN[4]),'Hasta Apr 19','neu'),
+    kpiHtml('Crecimiento Dic→Mar','+'+((VC_BC_MXN[3]/VC_BC_MXN[0]-1)*100).toFixed(0)+'%','VC mensual','pos'),
+  ].join('');
+  new Chart(document.getElementById('chart-bc-mensual'),{type:'bar',data:{labels:MESES_S,datasets:[{label:'VC Bobo Café (MXN)',data:VC_BC_MXN,backgroundColor:'#7c83fd66',borderColor:'#7c83fd',borderWidth:2,borderRadius:4}]},options:{...CO,scales:{...CO.scales,y:{...CO.scales.y,ticks:{...CO.scales.y.ticks,callback:v=>fmt(v)}}}}});
+  new Chart(document.getElementById('chart-bc-ordenes'),{type:'line',data:{labels:MESES_S,datasets:[{label:'Órdenes',data:ORDENES_BC,borderColor:'#7c83fd',backgroundColor:'#7c83fd22',fill:true,tension:0.4,pointBackgroundColor:'#7c83fd',borderWidth:2}]},options:{...CO}});
+  new Chart(document.getElementById('chart-bc-semanal'),{type:'line',data:{labels:SEMANAS,datasets:[{label:'VC Semanal BC (MXN)',data:VC_SEM_BC,borderColor:'#7c83fd',backgroundColor:'#7c83fd22',fill:true,tension:0.4,pointRadius:3,borderWidth:2}]},options:{...CO,scales:{...CO.scales,y:{...CO.scales.y,ticks:{...CO.scales.y.ticks,callback:v=>fmt(v)}}}}});
+  const MESES_L=['Dic 2025','Ene 2026','Feb 2026','Mar 2026','Abr 2026*'];
+  document.getElementById('tbody-cafe').innerHTML=MESES_L.map((mes,i)=>{
+    const prev=i>0?VC_BC_MXN[i-1]:null;
+    const delta=prev?((VC_BC_MXN[i]/prev-1)*100).toFixed(1):'—';
+    const dHtml=prev?`<span class="${VC_BC_MXN[i]>=prev?'pos':'neg'}">${VC_BC_MXN[i]>=prev?'+':''}${delta}%</span>`:'—';
+    return`<tr><td>${mes}</td><td class="right">${ORDENES_BC[i].toLocaleString()}</td><td class="right">${fmtFull(VC_BC_MXN[i])}</td><td class="right">$${AOV_BC[i].toFixed(0)}</td><td class="right">${dHtml}</td></tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  TAB 6 — TOP PRODUCTOS
+// ══════════════════════════════════════════════════════════════════
+function renderProductos(){
+  const maxBB=PRODS_BB[0].units, maxBC=PRODS_BC[0].units;
+  const cBB=['#e84214','#ff7850','#ffd166','#00e5a0','#7c83fd','#a78bfa','#f87171','#fb923c'];
+  const cBC=['#7c83fd','#a78bfa','#60a5fa','#34d399','#fbbf24','#f87171','#c084fc'];
+  new Chart(document.getElementById('chart-prods-bb'),{type:'bar',data:{labels:PRODS_BB.map(p=>p.name),datasets:[{label:'Revenue (MXN)',data:PRODS_BB.map(p=>p.revenue),backgroundColor:cBB.map(c=>c+'aa'),borderColor:cBB,borderWidth:1.5,borderRadius:3}]},options:{...CO,indexAxis:'y',scales:{...CO.scales,x:{...CO.scales.x,ticks:{...CO.scales.x.ticks,callback:v=>fmt(v)}},y:{...CO.scales.y,ticks:{color:'#8892b0',font:{size:10}}}}}});
+  new Chart(document.getElementById('chart-prods-bc'),{type:'bar',data:{labels:PRODS_BC.map(p=>p.name),datasets:[{label:'Revenue (MXN)',data:PRODS_BC.map(p=>p.revenue),backgroundColor:cBC.map(c=>c+'aa'),borderColor:cBC,borderWidth:1.5,borderRadius:3}]},options:{...CO,indexAxis:'y',scales:{...CO.scales,x:{...CO.scales.x,ticks:{...CO.scales.x.ticks,callback:v=>fmt(v)}},y:{...CO.scales.y,ticks:{color:'#8892b0',font:{size:10}}}}}});
+  document.getElementById('prods-bb').innerHTML=PRODS_BB.map((p,i)=>`<div class="prod-row"><div class="prod-header"><span class="prod-name">${i+1}. ${p.name}</span><span style="font-size:11px;color:${cBB[i]}">${p.units.toLocaleString()} uds</span></div><div class="prod-bar"><div class="prod-bar-fill" style="width:${(p.units/maxBB*100).toFixed(0)}%;background:${cBB[i]}88"></div></div><div class="prod-stats"><span>Revenue: <strong>${fmtFull(p.revenue)}</strong></span><span>Cat: <strong>${p.cat}</strong></span></div></div>`).join('');
+  document.getElementById('prods-bc').innerHTML=PRODS_BC.map((p,i)=>`<div class="prod-row"><div class="prod-header"><span class="prod-name">${i+1}. ${p.name}</span><span style="font-size:11px;color:${cBC[i]}">${p.units.toLocaleString()} uds</span></div><div class="prod-bar"><div class="prod-bar-fill" style="width:${(p.units/maxBC*100).toFixed(0)}%;background:${cBC[i]}88"></div></div><div class="prod-stats"><span>Revenue: <strong>${fmtFull(p.revenue)}</strong></span><span>Cat: <strong>${p.cat}</strong></span></div></div>`).join('');
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  TAB 7 — CONTRATO
+// ══════════════════════════════════════════════════════════════════
+function renderContrato(){
+  const ALL_M=['Dic 2025','Ene 2026','Feb 2026','Mar 2026','Abr 2026*','May 2026'];
+  const ALL_G=[...GARANTIAS_MXN,META_MAYO];
+  const ALL_VC=[...VC_TOTAL_MXN,null];
+  document.getElementById('tbody-contrato').innerHTML=ALL_M.map((mes,i)=>{
+    const vc=ALL_VC[i], g=ALL_G[i];
+    const isPend=vc===null, isP=i===4;
+    const p=vc?pctNum(vc,g):0;
+    const tag=isPend?`<span class="tag tag-yellow">Pendiente</span>`:isP?`<span class="tag tag-yellow">En curso</span>`:p>=100?`<span class="tag tag-green">✅ Cumplida</span>`:`<span class="tag tag-red">⚠️ Incumplida</span>`;
+    const obs=isPend?'Mes no iniciado':isP?'Datos al 19 de abril':p>=100?`Excedente: +${fmtFull(vc-g)}`:`Déficit: ${fmtFull(vc-g)}`;
+    return`<tr><td><strong>${mes}</strong></td><td class="right neu">${fmtFull(g)}</td><td class="right">${vc?fmtFull(vc):'—'}</td><td class="right ${colorPct(p)}">${vc?p.toFixed(1)+'%':'—'}</td><td>${tag} <span style="font-size:11px;color:var(--sub)">${obs}</span></td></tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  TAB 8 — OPERATIVA
+// ══════════════════════════════════════════════════════════════════
+let opsCharts = [];
+let currentOpsFilter = 'all';
+
+const STORE_COLORS = [
+  '#e84214','#ff9a3c','#ffd166',
+  '#7c83fd','#34d399','#60a5fa'
+];
+const STORE_SHORT = [
+  'BB Nápoles','BB Condesa','BB Roma Norte',
+  'BC Nápoles','BC Condesa','BC Roma Norte'
+];
+
+function buildOpsDatasets(field, filter) {
+  return OPS_STORES
+    .map((s, i) => ({
+      label: STORE_SHORT[i],
+      data: s.monthly.map(m => m[field]),
+      borderColor: STORE_COLORS[i],
+      backgroundColor: STORE_COLORS[i]+'33',
+      borderWidth: 2, tension: 0.4, pointRadius: 4,
+      hidden: filter !== 'all' && s.brand !== filter
+    }));
+}
+
+function renderOperativa() {
+  const meses = ['Dic 25','Ene 26','Feb 26','Mar 26','Abr 26*'];
+  const lineOpts = (yLabel, extra={}) => ({...CO, scales:{
+    x:{ticks:{color:'#8892b0',font:{size:10}},grid:{color:'#2a305044'}},
+    y:{...CO.scales.y,...extra, ticks:{color:'#8892b0',font:{size:10},callback:extra.cb||undefined}, grid:{color:'#2a305044'}}
+  }, plugins:{legend:{labels:{color:'#8892b0',font:{size:10}}}}});
+
+  // Defect rate chart
+  const c1 = new Chart(document.getElementById('chart-ops-defect'),{type:'line',data:{
+    labels:meses, datasets:buildOpsDatasets(2,'all')
+  },options:{...lineOpts('%'),scales:{x:{ticks:{color:'#8892b0',font:{size:10}},grid:{color:'#2a305044'}},y:{ticks:{color:'#8892b0',font:{size:10},callback:v=>v+'%'},grid:{color:'#2a305044'}}},plugins:{legend:{labels:{color:'#8892b0',font:{size:10}}}}}});
+
+  // AVA chart
+  const c2 = new Chart(document.getElementById('chart-ops-ava'),{type:'line',data:{
+    labels:meses, datasets:buildOpsDatasets(5,'all')
+  },options:{scales:{x:{ticks:{color:'#8892b0',font:{size:10}},grid:{color:'#2a305044'}},y:{min:0.75,max:1.02,ticks:{color:'#8892b0',font:{size:10},callback:v=>(v*100).toFixed(0)+'%'},grid:{color:'#2a305044'}}},plugins:{legend:{labels:{color:'#8892b0',font:{size:10}}},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+(ctx.raw*100).toFixed(1)+'%'}}},responsive:true}});
+
+  // Delivery time chart
+  const c3 = new Chart(document.getElementById('chart-ops-delivery'),{type:'line',data:{
+    labels:meses, datasets:buildOpsDatasets(7,'all')
+  },options:{scales:{x:{ticks:{color:'#8892b0',font:{size:10}},grid:{color:'#2a305044'}},y:{ticks:{color:'#8892b0',font:{size:10},callback:v=>v+' min'},grid:{color:'#2a305044'}}},plugins:{legend:{labels:{color:'#8892b0',font:{size:10}}}},responsive:true}});
+
+  // Cancel rate chart
+  const c4 = new Chart(document.getElementById('chart-ops-cancel'),{type:'line',data:{
+    labels:meses, datasets:buildOpsDatasets(3,'all')
+  },options:{scales:{x:{ticks:{color:'#8892b0',font:{size:10}},grid:{color:'#2a305044'}},y:{ticks:{color:'#8892b0',font:{size:10},callback:v=>v+'%'},grid:{color:'#2a305044'}}},plugins:{legend:{labels:{color:'#8892b0',font:{size:10}}}},responsive:true}});
+
+  opsCharts = [c1, c2, c3, c4];
+
+  // Full table
+  const tbody = document.getElementById('tbody-operativa');
+  let rows = '';
+  OPS_STORES.forEach((s, si) => {
+    s.monthly.forEach((m, mi) => {
+      const defCls = m[2]<3.5?'pos':m[2]>5?'neg':'neu';
+      const avaPct = (m[5]*100).toFixed(1);
+      const avaCls = m[5]>=0.95?'pos':m[5]>=0.90?'neu':'neg';
+      const cnlCls = m[3]<1?'pos':m[3]>2?'neg':'neu';
+      const brand = s.brand==='BB'?'<span style="color:#ff7850">🍔 BB</span>':'<span style="color:var(--accent)">☕ BC</span>';
+      const storeShort = s.name.replace('Bobo Burgers ','').replace('Bobo Café ','');
+      rows += `<tr>
+        <td>${brand} <strong>${storeShort}</strong></td>
+        <td>${m[0]}</td>
+        <td class="right">${m[1].toLocaleString()}</td>
+        <td class="right ${defCls}">${m[2].toFixed(2)}%</td>
+        <td class="right ${cnlCls}">${m[3].toFixed(2)}%</td>
+        <td class="right">${m[4].toFixed(2)}%</td>
+        <td class="right ${avaCls}">${avaPct}%</td>
+        <td class="right">${m[6].toFixed(1)}</td>
+        <td class="right">${m[7].toFixed(1)}</td>
+        <td class="right">${m[8].toFixed(1)}</td>
+      </tr>`;
+    });
+  });
+  tbody.innerHTML = rows;
+}
+
+function filterOps(brand, btn) {
+  currentOpsFilter = brand;
+  document.querySelectorAll('.ops-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  opsCharts.forEach((chart, ci) => {
+    const fieldMap = [2, 5, 7, 3];
+    const datasets = buildOpsDatasets(fieldMap[ci], brand);
+    chart.data.datasets = datasets;
+    chart.update();
+  });
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  TAB 9 — CALLOUTS
+// ══════════════════════════════════════════════════════════════════
+function tlColor(val, type) {
+  if(type==='defect')  return val<3.5?'tl-green':val<=5?'tl-yellow':'tl-red';
+  if(type==='ava')     return val>=0.95?'tl-green':val>=0.90?'tl-yellow':'tl-red';
+  if(type==='cvr')     return val>=15?'tl-green':val>=10?'tl-yellow':'tl-red';
+  if(type==='cancel')  return val<1?'tl-green':val<=2?'tl-yellow':'tl-red';
+  return '';
+}
+function tlDot(val, type) {
+  const c = tlColor(val, type);
+  const dotCls = c==='tl-green'?'tl-dot-green':c==='tl-yellow'?'tl-dot-yellow':'tl-dot-red';
+  return `<span class="tl-dot ${dotCls}"></span>`;
+}
+function tlCard(cls) {
+  return cls==='tl-green'?'alert-green':cls==='tl-yellow'?'alert-yellow':'alert-red';
+}
+function trendArrow(curr, prev, betterWhenLower=false) {
+  if(prev===undefined) return '';
+  const delta = curr - prev;
+  const improved = betterWhenLower ? delta < 0 : delta > 0;
+  const arrow = delta > 0 ? '↑' : delta < 0 ? '↓' : '→';
+  const col = improved ? 'var(--green)' : Math.abs(delta)<0.01 ? 'var(--sub)' : 'var(--red)';
+  return ` <span style="color:${col};font-size:10px">${arrow} vs Mar</span>`;
+}
+
+function renderCallouts() {
+  // KPIs summary
+  const abr = OPS_STORES.map(s => s.monthly[4]); // Abr 26* = index 4
+  const avgDefect = (abr.reduce((a,m)=>a+m[2],0)/6).toFixed(2);
+  const avgAVA    = (abr.reduce((a,m)=>a+m[5],0)/6*100).toFixed(1);
+  const avgCancel = (abr.reduce((a,m)=>a+m[3],0)/6).toFixed(2);
+  const avgDelivery = (abr.reduce((a,m)=>a+m[7],0)/6).toFixed(1);
+  const abrComm = COMM_STORES.map(s => s.monthly[4]);
+  const avgCVR = (abrComm.reduce((a,m)=>a+m[5],0)/6).toFixed(1);
+
+  document.getElementById('kpis-callouts').innerHTML = [
+    kpiHtml('Defect Rate Prom.', avgDefect+'%', 'Promedio 6 tiendas — Abr 26*', avgDefect<3.5?'pos':avgDefect<=5?'neu':'neg'),
+    kpiHtml('AVA Prom.', avgAVA+'%', 'Disponibilidad media', parseFloat(avgAVA)>=95?'pos':parseFloat(avgAVA)>=90?'neu':'neg'),
+    kpiHtml('Cancel Rate Prom.', avgCancel+'%', 'Cancelaciones — Abr 26*', parseFloat(avgCancel)<1?'pos':'neu'),
+    kpiHtml('CVR Prom.', avgCVR+'%', 'Conversión Órdenes/Sesiones', parseFloat(avgCVR)>=15?'pos':parseFloat(avgCVR)>=10?'neu':'neg'),
+    kpiHtml('Entrega Prom.', avgDelivery+' min', 'Tiempo promedio entrega', 'acc'),
+    kpiHtml('Tiendas Activas', '6', '3 BB · 3 BC', 'acc'),
+  ].join('');
+
+  function buildCard(opsS, commS) {
+    const abrOps  = opsS.monthly[4];   // Abr 26*
+    const marOps  = opsS.monthly[3];   // Mar 26
+    const abrComm = commS.monthly[4];
+    const marComm = commS.monthly[3];
+
+    const defect  = abrOps[2], defectPrev = marOps[2];
+    const ava     = abrOps[5], avaPrev    = marOps[5];
+    const cancel  = abrOps[3], cancelPrev = marOps[3];
+    const delivery= abrOps[7], delivPrev  = marOps[7];
+    const cvr     = abrComm[5], cvrPrev   = marComm[5];
+    const vc      = abrComm[3], vcPrev    = marComm[3];
+    const ss      = abrComm[4], ssPrev    = marComm[4];
+    const mkd     = abrComm[6];
+
+    const worstDef  = tlColor(defect,'defect');
+    const worstAva  = tlColor(ava,'ava');
+    const worstCvr  = tlColor(cvr,'cvr');
+    const worstCnl  = tlColor(cancel,'cancel');
+    const overallCls = [worstDef,worstAva,worstCvr,worstCnl].includes('tl-red') ? 'alert-red' :
+                       [worstDef,worstAva,worstCvr,worstCnl].includes('tl-yellow') ? 'alert-yellow' : 'alert-green';
+
+    const brandCls  = opsS.brand==='BB' ? 'brand-bb' : 'brand-bc';
+    const brandLabel= opsS.brand==='BB' ? '🍔 Bobo Burgers' : '☕ Bobo Café';
+    const storeName = opsS.name.replace('Bobo Burgers ','').replace('Bobo Café ','');
+
+    // Callout items — ops
+    const opsCallouts = [];
+    if(defect > defectPrev+0.3) opsCallouts.push(`⚠️ Defect sube <strong>${(defect-defectPrev).toFixed(2)}pp</strong> vs Mar (${defectPrev.toFixed(2)}% → ${defect.toFixed(2)}%)`);
+    else if(defect < defectPrev-0.3) opsCallouts.push(`✅ Defect baja <strong>${(defectPrev-defect).toFixed(2)}pp</strong> vs Mar (${defectPrev.toFixed(2)}% → ${defect.toFixed(2)}%)`);
+    if(cancel > cancelPrev+0.2) opsCallouts.push(`⚠️ Cancel sube <strong>${(cancel-cancelPrev).toFixed(2)}pp</strong> vs Mar`);
+    if(ava < avaPrev-0.02) opsCallouts.push(`⚠️ AVA cayó <strong>${((avaPrev-ava)*100).toFixed(1)}pp</strong> vs Mar`);
+    if(delivery < delivPrev-2) opsCallouts.push(`✅ Entrega mejoró <strong>${(delivPrev-delivery).toFixed(1)} min</strong> vs Mar`);
+    if(opsCallouts.length===0) opsCallouts.push('✅ Sin alertas operativas relevantes este mes');
+
+    // Callout items — commercial
+    const comCallouts = [];
+    if(cvr < cvrPrev-1.5) comCallouts.push(`📉 CVR cayó <strong>${(cvrPrev-cvr).toFixed(1)}pp</strong> vs Mar (${cvrPrev.toFixed(1)}% → ${cvr.toFixed(1)}%)`);
+    if(ss > ssPrev*1.2) comCallouts.push(`📈 Tráfico creció <strong>+${((ss/ssPrev-1)*100).toFixed(0)}%</strong> vs Mar (${(ss/1000).toFixed(1)}K SS)`);
+    else if(ss < ssPrev*0.8) comCallouts.push(`📉 Tráfico cayó <strong>${((1-ss/ssPrev)*100).toFixed(0)}%</strong> vs Mar`);
+    if(mkd>0) comCallouts.push(`💰 MKD activo: <strong>$${mkd.toLocaleString()} USD</strong> gastado en Abr`);
+    if(vc < vcPrev*0.6) comCallouts.push(`⚠️ VC parcial: <strong>$${(vc/1000).toFixed(1)}K USD</strong> (mes incompleto)`);
+    if(comCallouts.length===0) comCallouts.push('ℹ️ Sin callouts comerciales relevantes');
+
+    return `
+    <div class="callout-card ${overallCls}">
+      <div class="callout-header">
+        <div>
+          <div class="callout-store">📍 ${storeName}</div>
+          <div style="margin-top:4px"><span class="callout-brand ${brandCls}">${brandLabel}</span></div>
+        </div>
+        <div style="text-align:right;font-size:11px;color:var(--sub)">Abr 2026*</div>
+      </div>
+      <div class="tl-grid">
+        <div class="tl-metric">
+          <div class="tl-label">Defect Rate</div>
+          <div class="tl-value ${tlColor(defect,'defect')}">${tlDot(defect,'defect')}${defect.toFixed(2)}%</div>
+          <div class="tl-trend" style="color:${defect<defectPrev?'var(--green)':'var(--red)'}">${defect<defectPrev?'↓':'↑'} vs Mar ${defectPrev.toFixed(2)}%</div>
+        </div>
+        <div class="tl-metric">
+          <div class="tl-label">AVA</div>
+          <div class="tl-value ${tlColor(ava,'ava')}">${tlDot(ava,'ava')}${(ava*100).toFixed(1)}%</div>
+          <div class="tl-trend" style="color:${ava>=avaPrev?'var(--green)':'var(--red)'}">${ava>=avaPrev?'→ estable':'↓'} vs Mar ${(avaPrev*100).toFixed(1)}%</div>
+        </div>
+        <div class="tl-metric">
+          <div class="tl-label">CVR</div>
+          <div class="tl-value ${tlColor(cvr,'cvr')}">${tlDot(cvr,'cvr')}${cvr.toFixed(1)}%</div>
+          <div class="tl-trend" style="color:${cvr>=cvrPrev?'var(--green)':'var(--red)'}">${cvr>=cvrPrev?'↑':'↓'} vs Mar ${cvrPrev.toFixed(1)}%</div>
+        </div>
+        <div class="tl-metric">
+          <div class="tl-label">Cancel Rate</div>
+          <div class="tl-value ${tlColor(cancel,'cancel')}">${tlDot(cancel,'cancel')}${cancel.toFixed(2)}%</div>
+          <div class="tl-trend" style="color:${cancel<=cancelPrev?'var(--green)':'var(--red)'}">${cancel<cancelPrev?'↓ baja':'↑ sube'} vs Mar</div>
+        </div>
+      </div>
+      <div class="callout-section">
+        <div class="callout-section-title">⚙️ Alertas Operativas</div>
+        ${opsCallouts.map(c=>`<div class="callout-item">${c}</div>`).join('')}
+      </div>
+      <div class="callout-section">
+        <div class="callout-section-title">📊 Alertas Comerciales</div>
+        ${comCallouts.map(c=>`<div class="callout-item">${c}</div>`).join('')}
+      </div>
+      <div style="font-size:11px;color:var(--sub);margin-top:8px;display:flex;gap:16px;flex-wrap:wrap">
+        <span>Entrega: <strong style="color:var(--text)">${delivery.toFixed(1)} min</strong></span>
+        <span>Tráfico: <strong style="color:var(--text)">${(ss/1000).toFixed(1)}K SS</strong></span>
+        <span>VC: <strong style="color:var(--text)">$${(vc/1000).toFixed(1)}K USD</strong></span>
+        <span>Órdenes: <strong style="color:var(--text)">${abrComm[1].toLocaleString()}</strong></span>
+      </div>
+    </div>`;
+  }
+
+  const bbCards = OPS_STORES
+    .map((s,i) => ({ops:s, comm:COMM_STORES[i]}))
+    .filter(x => x.ops.brand==='BB')
+    .map(x => buildCard(x.ops, x.comm))
+    .join('');
+  const bcCards = OPS_STORES
+    .map((s,i) => ({ops:s, comm:COMM_STORES[i]}))
+    .filter(x => x.ops.brand==='BC')
+    .map(x => buildCard(x.ops, x.comm))
+    .join('');
+
+  document.getElementById('callout-cards-bb').innerHTML = bbCards;
+  document.getElementById('callout-cards-bc').innerHTML = bcCards;
+}
+
+// ── INIT
+renderHist24();
+renderOverview();
+renderGarantia();
+renderBurgers();
+renderCafe();
+renderProductos();
+renderContrato();
+renderOperativa();
+renderCallouts();
+</script>
+</body>
+</html>
