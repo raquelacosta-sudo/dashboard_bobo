@@ -143,7 +143,7 @@ tr:hover td{background:#ffffff06;}
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
     <span class="logo-pill logo-bb">🍔 Bobo Burgers</span>
     <span class="logo-pill logo-bc">☕ Bobo Café</span>
-    <span class="badge">Datos reales Snowflake · May 13, 2026</span>
+    <span class="badge">Datos reales Snowflake · May 14, 2026</span>
   </div>
 </div>
 
@@ -222,7 +222,7 @@ tr:hover td{background:#ffffff06;}
 <!-- ════════════════════ TAB 2: OVERVIEW ════════════════════ -->
 <div id="tab-overview" class="tab-panel">
 
-  <div class="warn-box">⚠️ <strong>Mayo 2026 en curso</strong> — Datos disponibles hasta el 13 de mayo. Venta Comisionable May 2026 es parcial (~primeras 2 semanas del mes).</div>
+  <div class="warn-box">⚠️ <strong>Mayo 2026 en curso</strong> — Datos disponibles hasta el 14 de mayo. Venta Comisionable May 2026 es parcial (~2 semanas del mes).</div>
 
   <div class="kpis" id="kpis-overview"></div>
 
@@ -485,7 +485,7 @@ const H24 = {
     ['Feb 26', 7999, 7826, 142388,71725, 9276, 12.93],
     ['Mar 26', 9223, 9092, 151854,93813, 10439,11.13],
     ['Abr 26', 7779, 7730, 152555,95139, 249,  8.17],
-    ['May 26*', 2966, 2957, 49199, 30116, 27,   9.87],
+    ['May 26*', 3076, 3067, 49199, 30116, 27,   9.87],
   ],
   BC: [
     // Bobo Café starts Aug 2025 (index 15 in the combined 24M)
@@ -499,7 +499,7 @@ const H24 = {
     ['Feb 26', 2999, 2935, 42388, 27644, 3475, 12.57],
     ['Mar 26', 3085, 2992, 49319, 31734, 3438, 10.83],
     ['Abr 26', 2448, 2439, 41701, 28569, 0,    8.57],
-    ['May 26*', 1257, 1252, 18842, 10139, 0,   12.13],
+    ['May 26*', 1270, 1263, 18842, 10139, 0,   12.13],
   ]
 };
 
@@ -509,18 +509,18 @@ const BC_START_IDX = 15;
 // For guaranteed comparison (MXN) — from ORDER_DIMENSIONS
 const MESES = ['Dic 2025','Ene 2026','Feb 2026','Mar 2026','Abr 2026','May 2026*'];
 const GARANTIAS_MXN = [3140977, 3695708, 3843537, 4025693, 4217124, 4450873];
-const VC_BB_MXN = [1974865, 2759432, 3083004, 3374931, 3111541, 1079314];
-const VC_BC_MXN = [470032,  650716,  901918,  1061927,  859891,  432744];
+const VC_BB_MXN = [1974865, 2759432, 3083004, 3374931, 3111541, 1137253];
+const VC_BC_MXN = [470032,  650716,  901918,  1061927,  859891,  442812];
 const VC_TOTAL_MXN = VC_BB_MXN.map((v,i) => v + VC_BC_MXN[i]);
-const ORDENES_BB = [4162, 5155, 8005, 9209, 7779, 2966];
-const ORDENES_BC = [1075, 1508, 2999, 3085, 2448, 1257];
-const AOV_BB = [474.50, 535.29, 385.13, 366.48, 400.00, 363.90];
-const AOV_BC = [437.24, 431.51, 300.74, 344.22, 351.26, 344.27];
+const ORDENES_BB = [4162, 5155, 8005, 9209, 7779, 3076];
+const ORDENES_BC = [1075, 1508, 2999, 3085, 2448, 1270];
+const AOV_BB = [474.50, 535.29, 385.13, 366.48, 400.00, 369.72];
+const AOV_BC = [437.24, 431.51, 300.74, 344.22, 351.26, 348.67];
 
 // Weekly semanal (MXN, from ORDER_DIMENSIONS)
 const SEMANAS = ['Dic 1','Dic 8','Dic 15','Dic 22','Dic 29','Ene 5','Ene 12','Ene 19','Ene 26','Feb 2','Feb 9','Feb 16','Feb 23','Mar 2','Mar 9','Mar 16','Mar 23','Mar 30','Abr 6','Abr 13','Abr 20','Abr 27','May 4','May 11'];
-const VC_SEM_BB = [502872,628693,513202,235789,318781,416307,580919,1006617,635738,797617,797509,676822,857711,742399,791700,721384,734054,710744,778718,663981,865334,576378,742693,87123];
-const VC_SEM_BC = [71802,149868,145481,62284,85671,91678,102984,260465,180687,193027,206653,179865,326480,261545,241016,231209,223921,217955,178131,193764,240833,208997,264850,58063];
+const VC_SEM_BB = [502872,628693,513202,235789,318781,416307,580919,1006617,635738,797617,797509,676822,857711,742399,791700,721384,734054,710744,778718,663981,865334,576378,742693,145062];
+const VC_SEM_BC = [71802,149868,145481,62284,85671,91678,102984,260465,180687,193027,206653,179865,326480,261545,241016,231209,223921,217955,178131,193764,240833,208997,264850,68131];
 
 // Top products
 const PRODS_BB = [
